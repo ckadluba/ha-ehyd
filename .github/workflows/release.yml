@@ -21,10 +21,13 @@ jobs:
         id: version
         run: |
           VERSION=$(jq -r '.version' custom_components/ehyd/manifest.json)
+          IS_PRERELEASE=false
           if [ "${GITHUB_REF_NAME}" = "dev" ]; then
             VERSION="${VERSION}-dev${GITHUB_RUN_NUMBER}"
+            IS_PRERELEASE=true
           fi
-          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=${IS_PRERELEASE}" >> "$GITHUB_OUTPUT"
 
       - name: Check version is not already released
         env:
@@ -44,22 +47,47 @@ jobs:
 
       - name: Generate changelog
         id: changelog
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Ensure tags are available
           git fetch --tags --force
 
-          # Find the tag of the latest published release (ignore drafts)
-          LAST_TAG=$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName' 2>/dev/null || true)
+          IS_PRERELEASE="${{ steps.version.outputs.is_prerelease }}"
+          LAST_TAG=""
+
+          # Pick the newest tag that belongs to the current branch's history
+          # and matches this release type: dev builds compare against
+          # pre-releases, main builds against stable releases. This keeps a
+          # stable release from being compared against a newer dev pre-release.
+          while IFS= read -r TAG; do
+            [ -z "$TAG" ] && continue
+
+            if ! git merge-base --is-ancestor "$TAG" HEAD 2>/dev/null; then
+              continue
+            fi
+
+            if [ "$IS_PRERELEASE" = "true" ]; then
+              [[ "$TAG" == *-* ]] || continue
+            else
+              [[ "$TAG" != *-* ]] || continue
+            fi
+
+            LAST_TAG="$TAG"
+            break
+          done < <(git for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/tags/v*')
+
           if [ -n "$LAST_TAG" ]; then
-            COMMITS=$(git log "${LAST_TAG}..HEAD" --pretty=format:"- %s (%h)" --no-merges)
+            echo "Generating changelog since $LAST_TAG"
+            COMMITS=$(git log "$LAST_TAG..HEAD" --pretty=format:"- %s (%h)" --no-merges)
           else
+            echo "No previous matching release tag found; including full history"
             COMMITS=$(git log --pretty=format:"- %s (%h)" --no-merges)
           fi
-          # Write to a temp file to preserve newlines
-          echo "$COMMITS" > /tmp/changelog.txt
-          echo "file=/tmp/changelog.txt" >> $GITHUB_OUTPUT
+
+          if [ -z "$COMMITS" ]; then
+            COMMITS="- No changes"
+          fi
+
+          printf '%s\n' "$COMMITS" > changelog.txt
+          echo "file=changelog.txt" >> "$GITHUB_OUTPUT"
 
       - name: ZIP ehyd dir
         run: |
@@ -68,16 +96,23 @@ jobs:
 
       - name: Create release
         if: github.ref_name == 'dev' || github.ref_name == 'main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.version.outputs.version }}
-          name: v${{ steps.version.outputs.version }}
-          body_path: ${{ steps.changelog.outputs.file }}
-          prerelease: ${{ github.ref_name == 'dev' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="v${{ steps.version.outputs.version }}"
+          ZIP_FILE="${{ github.workspace }}/custom_components/ehyd/ehyd.zip"
 
-      - name: Upload zip to release
-        if: github.ref_name == 'dev' || github.ref_name == 'main'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.version.outputs.version }}
-          files: ${{ github.workspace }}/custom_components/ehyd/ehyd.zip
+          if [ "${{ steps.version.outputs.is_prerelease }}" = "true" ]; then
+            gh release create "$VERSION" \
+              --title "$VERSION" \
+              --notes-file "${{ steps.changelog.outputs.file }}" \
+              --target "$GITHUB_SHA" \
+              --prerelease \
+              "$ZIP_FILE"
+          else
+            gh release create "$VERSION" \
+              --title "$VERSION" \
+              --notes-file "${{ steps.changelog.outputs.file }}" \
+              --target "$GITHUB_SHA" \
+              "$ZIP_FILE"
+          fi
