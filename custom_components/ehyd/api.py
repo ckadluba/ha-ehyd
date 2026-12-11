@@ -12,8 +12,8 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 
-RIVER_URL = "https://ehyd.gv.at/services/PegelAktuell/json"
-GROUNDWATER_URL = "https://ehyd.gv.at/services/GrundwasserAktuell/json"
+RIVER_URL = "https://ehyd.gv.at/services/PegelAktuell"
+GROUNDWATER_URL = "https://ehyd.gv.at/services/GrundwasserAktuell"
 
 REQUEST_TIMEOUT = 10
 

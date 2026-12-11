@@ -103,9 +103,9 @@ Home Assistant does not currently provide a dedicated elevation device class. Th
 The eHYD API provides complete station collections rather than one response per station:
 
 - River, water-level, and elevation stations:
-  `https://ehyd.gv.at/services/PegelAktuell/json`
+  `https://ehyd.gv.at/services/PegelAktuell`
 - Groundwater stations:
-  `https://ehyd.gv.at/services/GrundwasserAktuell/json`
+  `https://ehyd.gv.at/services/GrundwasserAktuell`
 
 For each update, the coordinator makes at most one request per required endpoint. If only river stations are configured, only the river endpoint is requested. If both river and groundwater stations are configured, one request is made to each endpoint.
 
@@ -137,8 +137,8 @@ A sensor only becomes `unavailable` before the first successful update. If a lat
 The integration needs access to:
 
 ```text
-https://ehyd.gv.at/services/PegelAktuell/json
-https://ehyd.gv.at/services/GrundwasserAktuell/json
+https://ehyd.gv.at/services/PegelAktuell
+https://ehyd.gv.at/services/GrundwasserAktuell
 ```
 
 Check DNS, internet access, firewall rules, and whether the eHYD services are currently available.

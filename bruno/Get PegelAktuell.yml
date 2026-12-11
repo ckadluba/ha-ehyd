@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: https://ehyd.gv.at/services/PegelAktuell/json
+  url: https://ehyd.gv.at/services/PegelAktuell
   auth: inherit
 
 settings:
@@ -18,7 +18,7 @@ settings:
 examples:
   - name: PegelAktuell 2026-08-21
     request:
-      url: https://ehyd.gv.at/services/PegelAktuell/json
+      url: https://ehyd.gv.at/services/PegelAktuell
       method: GET
     response:
       status: 200
