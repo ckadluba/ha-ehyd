@@ -1,6 +1,6 @@
 # eHYD – Austrian Hydrography for Home Assistant
 
-This [HACS](https://www.hacs.xyz/) custom integration provides current water-level and discharge data from Austrian monitoring stations through the REST API of [ehyd.gv.at](https://ehyd.gv.at/), the website of Austria's national hydrographic service.
+This Home Assistant custom integration provides current water-level and discharge data from Austrian monitoring stations through the REST API of [ehyd.gv.at](https://ehyd.gv.at/), the website of Austria's national hydrographic service.
 
 You can select individual river and groundwater stations. Each selected station is added to Home Assistant as its own device with a sensor.
 
@@ -9,6 +9,15 @@ You can select individual river and groundwater stations. Each selected station 
 This integration is not official software from eHYD, the Austrian federal ministry, Austrian state authorities, or the operators of the monitoring stations. It uses publicly available data from ehyd.gv.at.
 
 The data shown by this integration is **unverified raw data** ("Ungeprüfte Rohdaten") and may contain measurement uncertainties. It is provided without warranty. The author accepts no responsibility for API outages, delays, incomplete measurements, or any consequences resulting from the use of this integration. Do not use these values for safety-critical decisions. For official warnings and flood information, always consult the relevant authorities.
+
+This software is provided under the **Apache License 2.0** and is offered **AS IS**, without warranty of any kind, express or implied.
+
+The authors and contributors accept **NO RESPONSIBILITY** for:
+- Data loss or corruption
+- API rate limits, failures
+- Unexpected behavior or incorrect results
+
+**Important**: Always create backups of your Home Assistant system when using this integration.
 
 ## Features
 
@@ -20,22 +29,18 @@ The data shown by this integration is **unverified raw data** ("Ungeprüfte Rohd
 - Hourly updates through a shared Home Assistant data coordinator.
 - No account or API key required.
 
-## Installation with HACS
+## Installation
 
-1. Open **HACS** in Home Assistant.
-2. Search for **eHYD** or **Hydrographie Österreich**.
-3. Install the integration.
-4. Restart Home Assistant if HACS asks you to do so.
-5. Open **Settings → Devices & services**.
-6. Select **Add Integration** and search for **eHYD**.
+1. Search for the "ehyd" integration in the Marketplace in Home Assistant and install it or use the following button.
 
-![Search for the eHYD integration](images/add_integration_search_brand.png)
+   [![](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ckadluba&repository=ha-polleninformation-at&category=Integration)
 
-If the repository is not available in your HACS store, add it as a custom repository with the category **Integration**:
+   ![Search for the eHYD integration](images/add_integration_search_brand.png)
 
-```text
-https://github.com/ckadluba/ha-ehyd
-```
+1. Continue with [Configuration](#configuration).
+
+1. Restart Home Assistant if it asks you to do so.
+
 
 ## Configuration
 
@@ -115,7 +120,7 @@ If an update fails, the previously fetched data is kept and the sensors stay ava
 ## Requirements
 
 - Home Assistant `2026.4.0` or newer
-- HACS, if you want to install the integration through HACS
+- HACS (renamed to Marketplace and integrated in Home Assistant since release 2026.11)
 - Internet access to `ehyd.gv.at`
 
 No account or API key is required.
@@ -151,30 +156,29 @@ by the underlying network stack. Enable debug logging for
 
 ## Development
 
-The project includes a Dev Container configuration. For a reproducible development environment, open the repository in VS Code using **Dev Containers: Rebuild and Reopen in Container**.
+All development steps and tests are performed inside the Dev Container. This ensures a consistent environment, just like in production.
 
-Dependencies are installed through `scripts/setup`. Home Assistant can be started locally with:
+### Starting Home Assistant with the Integration in the Dev Container
 
-```sh
-scripts/develop
-```
+The Dev Container configuration is based on the official [Blueprint integration](https://github.com/ludeeus/integration_blueprint), so the debug procedure and scripts are similar.
 
-Run the test suite with:
 
-```sh
-pytest -q
-```
+1. In VS Code select `Dev Container: Rebuild and Reopen in Container`.
 
-The required source checks are:
+1. Create a new Python venv (e.g. using the VS Code Python extension).
 
-```sh
-ruff format custom_components/ehyd --check
-ruff check custom_components/ehyd
-```
+1. Open a bash terminal session. The venv will automatically be activated. In the direcory `custom_components/ehyd` run scripts/develop. All dependencies will be installed and Home Assistant is started.
 
-Test code is excluded from the required Ruff checks.
+1. Open the Home Assistant web UI in a browser (eg. http://localhost:8123, check the ports window in VS Code) and do the initial configuration.
 
-## License
+1. Add and configure the Polleninformation.at integration under Settings - Devices & services.
+
+### Resetting Home Assistant configuration
+
+If you already configured stuff in the Home Assistant dev container instance and you want to go back to a clean system, delete all files in the `config` directory except `configuration.yaml` and then run the develop script again.
+
+
+## Acknowledgements and License
 
 This project is licensed under the [Apache License 2.0](LICENSE).
 
@@ -183,4 +187,4 @@ Attribution 4.0 International license (CC BY 4.0)](https://geoportal.inspire.gv.
 The source of the data is [ehyd.gv.at](https://ehyd.gv.at/). The data is
 unverified raw data and may contain measurement uncertainties.
 
-Created by [Christian Kadluba](https://github.com/ckadluba).
+This software was created by [Christian Kadluba](https://github.com/ckadluba).
