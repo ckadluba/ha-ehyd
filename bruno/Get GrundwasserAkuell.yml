@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: https://ehyd.gv.at/services/GrundwasserAktuell/json
+  url: https://ehyd.gv.at/services/GrundwasserAktuell
   auth: inherit
 
 settings:
@@ -18,7 +18,7 @@ settings:
 examples:
   - name: GrundwasserAktuell 2026-08-21
     request:
-      url: https://ehyd.gv.at/services/GrundwasserAktuell/json
+      url: https://ehyd.gv.at/services/GrundwasserAktuell
       method: GET
     response:
       status: 200
